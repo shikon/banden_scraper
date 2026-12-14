@@ -1,0 +1,2 @@
+checked_at,date,unit_price,pair_price,shipping_total,total_pair_price,currency,availability,stock,in_stock_for_pair,delivery_min_days,delivery_max_days,source
+2026-12-15T00:53:35+01:00,2026-12-15,88.99,177.98,0.0,177.98,EUR,InStock,2,True,2,3,json-ld+sveltekit
