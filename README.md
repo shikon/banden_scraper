@@ -30,37 +30,42 @@ Then open **http://127.0.0.1:8000** in your browser. In local mode you can:
 
 ---
 
-## Automatic Daily Scraping (GitHub Actions + GitHub Pages)
+## Daily Automation Options
 
-Uploading this repository to GitHub is the easiest way to scrape every day **even when your computer is turned off**, and gives you a free live dashboard URL via GitHub Pages.
+> **Important:** `bandenconcurrent.nl` uses Cloudflare, which blocks requests from GitHub-hosted cloud datacenter (`ubuntu-latest`) IPs with **`HTTP 403 Forbidden`**. Scraping from your home PC works normally (`200 OK`).
+>
+> Because of this, the cloud `schedule` trigger in `.github/workflows/scrape.yml` is paused by default so you don't receive failed-run emails every morning. Use either option below for daily updates:
 
-### 1. Push to GitHub
+### Option 1: Local Daily Sync → GitHub Pages (Recommended)
 
-```bash
-git add .
-git commit -m "Initial tire price tracker"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/banden_scraper.git
-git push -u origin main
+Run [`sync.ps1`](sync.ps1) on your Windows PC. It scrapes the latest price and automatically commits & pushes `docs/data/prices.json` and `docs/data/prices.csv` to GitHub so your GitHub Pages dashboard stays up to date:
+
+```powershell
+.\sync.ps1
 ```
 
-### 2. Enable Daily Workflow & GitHub Pages
+Schedule it daily at **09:00** using Windows Task Scheduler (or ask Antigravity `/automation`):
 
-1. On GitHub, open **Actions** and verify **Daily Tire Price Check** (`.github/workflows/scrape.yml`) is enabled. You can click **Run workflow** to test it right away.
-2. Under **Settings → Actions → General → Workflow permissions**, ensure **Read and write permissions** is selected (the workflow also declares `permissions: contents: write`).
-3. Under **Settings → Pages**:
-   - **Source:** Deploy from a branch
-   - **Branch:** `main` and folder **`/docs`**
-4. Your live price chart will be available at `https://<YOUR_USERNAME>.github.io/banden_scraper/`.
+```powershell
+schtasks /Create /SC DAILY /TN "BandenPriceTracker" /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\Users\draakje\Documents\GitHub\banden_scraper\sync.ps1\"" /ST 09:00 /F
+```
+
+### Option 2: Self-Hosted GitHub Actions Runner
+
+If you have an always-on home PC / Raspberry Pi configured as a [GitHub self-hosted runner](https://docs.github.com/actions/hosting-your-own-runners):
+1. In `.github/workflows/scrape.yml`, change `runs-on: ubuntu-latest` to `runs-on: self-hosted`.
+2. Uncomment the `schedule:` block (`- cron: '0 7 * * *'`).
+3. Ensure **Settings → Pages** is set to **Deploy from a branch** → `main` / `/docs` (`https://<YOUR_USERNAME>.github.io/banden_scraper/`).
 
 ---
 
-## GitHub Actions vs. Local Scheduling
+## Scheduling Comparison
 
-| Option | Runs when PC is off? | Live web chart URL? | Setup |
+| Option | Blocked by Cloudflare? | Live GitHub Pages URL? | Setup |
 | :--- | :--- | :--- | :--- |
-| **GitHub Actions + Pages** (Recommended) | Yes (daily at 07:00 UTC / 08:00 CET) | Yes (`github.io`) | Push repo & enable Pages `/docs` |
-| **Local schedule** (Windows Task Scheduler / cron) | No (only when PC is on) | Local (`python app.py`) | Schedule `python scraper.py` daily |
+| **Local `sync.ps1` + Task Scheduler** | No (home IP) | Yes (`github.io`) | Run `schtasks` once on Windows |
+| **Self-hosted GitHub Runner** | No (home IP) | Yes (`github.io`) | Register self-hosted runner + enable `schedule` |
+| **GitHub-hosted (`ubuntu-latest`)** | Yes (`HTTP 403`) | — | Blocked by BandenConcurrent's Cloudflare rules |
 
 ---
 

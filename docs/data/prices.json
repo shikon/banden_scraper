@@ -11,8 +11,8 @@
   },
   "target_pair_price": null,
   "latest": {
-    "checked_at": "2026-12-15T00:53:41+01:00",
-    "date": "2026-12-15",
+    "checked_at": "2026-12-16T19:37:59+01:00",
+    "date": "2026-12-16",
     "unit_price": 88.99,
     "pair_price": 177.98,
     "shipping_total": 0.0,
@@ -21,8 +21,8 @@
     "availability": "InStock",
     "stock": 2,
     "in_stock_for_pair": true,
-    "delivery_min_days": 2,
-    "delivery_max_days": 3,
+    "delivery_min_days": 1,
+    "delivery_max_days": 2,
     "source": "json-ld+sveltekit"
   },
   "stats": {
@@ -31,11 +31,11 @@
     "max_pair_price": 177.98,
     "max_pair_date": "2026-12-15",
     "avg_pair_price": 177.98,
-    "previous_pair_price": null,
+    "previous_pair_price": 177.98,
     "change_pair_price": 0.0,
     "change_pct": 0.0,
-    "total_checks": 2,
-    "history_points": 1
+    "total_checks": 3,
+    "history_points": 2
   },
   "history": [
     {
@@ -51,6 +51,21 @@
       "in_stock_for_pair": true,
       "delivery_min_days": 2,
       "delivery_max_days": 3,
+      "source": "json-ld+sveltekit"
+    },
+    {
+      "checked_at": "2026-12-16T19:37:59+01:00",
+      "date": "2026-12-16",
+      "unit_price": 88.99,
+      "pair_price": 177.98,
+      "shipping_total": 0.0,
+      "total_pair_price": 177.98,
+      "currency": "EUR",
+      "availability": "InStock",
+      "stock": 2,
+      "in_stock_for_pair": true,
+      "delivery_min_days": 1,
+      "delivery_max_days": 2,
       "source": "json-ld+sveltekit"
     }
   ]

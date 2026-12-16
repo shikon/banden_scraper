@@ -95,6 +95,10 @@ def resolve_repo_path(rel_or_abs: str | Path, base_dir: Path = BASE_DIR) -> Path
     return p if p.is_absolute() else (base_dir / p)
 
 
+class BlockedRequestError(RuntimeError):
+    """Raised when the target site blocks the request with HTTP 403 Forbidden."""
+
+
 def fetch_html(url: str, retries: int = 3, timeout: int = 20) -> str:
     """Fetch HTML from the target URL with retries and gzip support."""
     headers = {
@@ -118,6 +122,14 @@ def fetch_html(url: str, retries: int = 3, timeout: int = 20) -> str:
                 return raw.decode(charset, errors="replace")
         except urllib.error.HTTPError as exc:
             last_exc = exc
+            if exc.code == 403:
+                server = (exc.headers.get("Server") if exc.headers else None) or "unknown"
+                raise BlockedRequestError(
+                    f"HTTP 403 Forbidden from {url} (Server: {server}). "
+                    "The site's protection blocked requests from this IP/environment "
+                    "(common on cloud datacenter runners such as GitHub Actions). "
+                    "Run `python scraper.py` (or `sync.ps1`) locally, or use a self-hosted runner."
+                ) from exc
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(1.5 * attempt)
                 continue
@@ -738,11 +750,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    dataset = run_scrape(
-        config_path=args.config,
-        force_append=args.force_append,
-        dry_run=args.dry_run,
-    )
+    try:
+        dataset = run_scrape(
+            config_path=args.config,
+            force_append=args.force_append,
+            dry_run=args.dry_run,
+        )
+    except BlockedRequestError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            try:
+                with open(summary_path, "a", encoding="utf-8") as fh:
+                    fh.write(
+                        "## Tire Price Check Blocked (HTTP 403)\n\n"
+                        f"{exc}\n"
+                    )
+            except OSError:
+                pass
+        return 1
 
     if args.json:
         print(json.dumps(dataset, indent=2, ensure_ascii=False))

@@ -1,9 +1,13 @@
 name: Daily Tire Price Check
 
 on:
-  schedule:
-    # Runs daily at 07:00 UTC (08:00 CET / 09:00 CEST)
-    - cron: '0 7 * * *'
+  # NOTE: bandenconcurrent.nl uses Cloudflare and blocks GitHub-hosted datacenter
+  # IPs with HTTP 403 Forbidden. The daily cloud schedule is paused so you don't
+  # get failure emails every morning. If you connect a self-hosted runner from
+  # your home network, change `runs-on: ubuntu-latest` to `runs-on: self-hosted`
+  # and uncomment the schedule block below:
+  # schedule:
+  #   - cron: '0 7 * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 

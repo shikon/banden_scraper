@@ -6,8 +6,11 @@ import csv
 import json
 import tempfile
 import unittest
+import urllib.error
 from datetime import datetime, timezone
+from email.message import Message
 from pathlib import Path
+from unittest.mock import patch
 
 import scraper
 
@@ -197,6 +200,19 @@ class TestHistoryAndStats(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             self.assertEqual(rows[0]["pair_price"], "177.98")
             self.assertEqual(rows[-1]["pair_price"], "169.0")
+
+
+class TestFetchErrors(unittest.TestCase):
+    def test_fetch_html_403_raises_blocked_error(self) -> None:
+        headers = Message()
+        headers["Server"] = "cloudflare"
+        err = urllib.error.HTTPError(URL, 403, "Forbidden", headers, None)
+        with patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(scraper.BlockedRequestError) as ctx:
+                scraper.fetch_html(URL, retries=1)
+        msg = str(ctx.exception)
+        self.assertIn("403", msg)
+        self.assertIn("cloudflare", msg)
 
 
 if __name__ == "__main__":
